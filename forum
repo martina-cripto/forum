@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forum Domande e Risposte</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+}
+
+h1 {
+    text-align: center;
+}
+
+.card {
+    background: white;
+    padding: 15px;
+    margin-top: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,.1);
+}
+
+input, textarea {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+button {
+    margin-top: 10px;
+    padding: 10px 15px;
+    border: none;
+    background: #0077ff;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #005ed1;
+}
+
+.risposta {
+    margin-top: 10px;
+    padding: 10px;
+    background: #f1f1f1;
+    border-radius: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Forum Domande e Risposte</h1>
+
+<div class="card">
+    <h2>Nuova domanda</h2>
+
+    <input type="text" id="titolo" placeholder="Titolo della domanda">
+
+    <textarea id="domanda" rows="4"
+    placeholder="Scrivi la tua domanda"></textarea>
+
+    <button onclick="aggiungiDomanda()">
+        Pubblica domanda
+    </button>
+</div>
+
+<div id="listaDomande"></div>
+
+</div>
+
+<script>
+
+let domande = JSON.parse(localStorage.getItem("forum")) || [];
+
+function salva() {
+    localStorage.setItem("forum", JSON.stringify(domande));
+}
+
+function aggiungiDomanda() {
+
+    let titolo = document.getElementById("titolo").value;
+    let testo = document.getElementById("domanda").value;
+
+    if(!titolo || !testo) {
+        alert("Compila tutti i campi");
+        return;
+    }
+
+    domande.unshift({
+        titolo,
+        testo,
+        risposte: []
+    });
+
+    salva();
+
+    document.getElementById("titolo").value = "";
+    document.getElementById("domanda").value = "";
+
+    mostraDomande();
+}
+
+function aggiungiRisposta(indice) {
+
+    let input = document.getElementById("risposta-" + indice);
+
+    if(!input.value) return;
+
+    domande[indice].risposte.push(input.value);
+
+    salva();
+    mostraDomande();
+}
+
+function mostraDomande() {
+
+    let html = "";
+
+    domande.forEach((d, i) => {
+
+        html += `
+        <div class="card">
+
+            <h3>${d.titolo}</h3>
+
+            <p>${d.testo}</p>
+
+            <h4>Risposte</h4>
+        `;
+
+        d.risposte.forEach(r => {
+            html += `
+                <div class="risposta">
+                    ${r}
+                </div>
+            `;
+        });
+
+        html += `
+            <textarea
+                id="risposta-${i}"
+                placeholder="Scrivi una risposta">
+            </textarea>
+
+            <button onclick="aggiungiRisposta(${i})">
+                Rispondi
+            </button>
+
+        </div>
+        `;
+    });
+
+    document.getElementById("listaDomande").innerHTML = html;
+}
+
+mostraDomande();
+
+</script>
+
+</body>
+</html>
